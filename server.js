@@ -1,13 +1,16 @@
+
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
-const Student = require('./models/Student');
+const Employee = require('./models/employee.js');
+
 const app = express();
+
 app.use(cors());
 app.use(express.json());
 
 // MongoDB Connection
-mongoose.connect("mongodb://localhost:27017/studentdb2")
+mongoose.connect("mongodb://localhost:27017/employeedb")
 .then(() => {
     console.log("Connected to MongoDB");
 
@@ -19,14 +22,17 @@ mongoose.connect("mongodb://localhost:27017/studentdb2")
     console.log("MongoDB connection failed:", error.message);
 });
 
-// POST API - Add Student
-app.post('/students', async (req, res) => {
+
+// POST API - Add Employee
+app.post('/employees', async (req, res) => {
     try {
-        const student = await Student.create(req.body);
+        const employee = await Employee.create(req.body);
+
         res.status(201).json({
-            message: "Student added successfully",
-            data: student
+            message: "Employee added successfully",
+            data: employee
         });
+
     } catch (error) {
         res.status(400).json({
             message: "Validation failed",
@@ -36,101 +42,37 @@ app.post('/students', async (req, res) => {
 });
 
 
-
-app.post('/students', async (req, res) => {
+// DELETE API - Delete Employee
+app.delete('/employees/:id', async (req, res) => {
     try {
-        const student = await Student.create(req.body);
-        res.status(201).json({
-            message: "Student added successfully",
-            data: student
-        });
-    } catch (error) {
-        res.status(400).json({
-            message: "Validation failed",
-            error: error.message
-        });
-    }
-});
+        const employee = await Employee.findByIdAndDelete(req.params.id);
 
-
-
-
-// DELETE API - Delete Student by ID
-app.delete('/students/:id', async (req, res) => {
-    try {
-        const { id } = req.params;
-
-        const student = await Student.findByIdAndDelete(id);
-
-        if (!student) {
+        if (!employee) {
             return res.status(404).json({
-                message: "Student not found"
+                message: "Employee not found"
             });
         }
+
         res.status(200).json({
-            message: "Student deleted successfully",
-            data: student
+            message: "Employee deleted successfully",
+            data: employee
         });
+
     } catch (error) {
         res.status(400).json({
-            message: "Invalid student ID",
+            message: "Delete failed",
             error: error.message
         });
     }
 });
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// GET API - Get All Students
-app.get('/students', async (req, res) => {
+// GET API - Get All Employees
+app.get('/employees', async (req, res) => {
     try {
-        const students = await Student.find();
+        const employees = await Employee.find();
 
-        res.status(200).json(students);
+        res.status(200).json(employees);
 
     } catch (error) {
         res.status(500).json({
@@ -138,27 +80,3 @@ app.get('/students', async (req, res) => {
         });
     }
 });
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
